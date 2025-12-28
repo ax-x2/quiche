@@ -7140,6 +7140,33 @@ impl<F: BufFactory> Connection<F> {
         self.handshake_completed
     }
 
+    /// Returns true if the connection handshake is confirmed.
+    ///
+    /// On the server, this returns true as soon as the handshake completes.
+    /// On the client, this returns true after receiving the HANDSHAKE_DONE frame.
+    ///
+    /// This is important for applications like Solana TPU that require full
+    /// handshake confirmation before accepting application data on streams.
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// # let mut conn = quiche::connect(None, &scid, local, peer, &mut config)?;
+    /// // Wait for handshake to be confirmed before sending data
+    /// while !conn.is_handshake_confirmed() {
+    ///     // Continue recv/send loop to process HANDSHAKE_DONE frame
+    /// }
+    ///
+    /// // Now safe to send application data
+    /// conn.stream_send(stream_id, data, true)?;
+    /// # Ok::<(), quiche::Error>(())
+    /// ```
+    #[inline]
+    pub fn is_handshake_confirmed(&self) -> bool {
+        // self.handshake_confirmed
+        self.handshake_confirmed && self.handshake_completed
+    }
+
     /// Returns true if the connection is resumed.
     #[inline]
     pub fn is_resumed(&self) -> bool {
